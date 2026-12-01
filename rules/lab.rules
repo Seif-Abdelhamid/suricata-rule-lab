@@ -1,0 +1,18 @@
+# suricata-rule-lab detection rules (Suricata 7/8 syntax). Local SID range 9000001-9000999.
+
+# SSH password guessing: 5+ new SSH connections from one external host to an internal
+# server within 60 s. "threshold type both" alerts once per source per window.
+alert tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:"LAB SSH brute force - 5+ connections in 60s from one source"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 5, seconds 60; classtype:attempted-admin; sid:9000001; rev:1;)
+
+# DNS tunneling / exfiltration: a single label of 40+ base32/hex characters. Legitimate
+# CDN and GUID-style names (hyphenated, or shorter hash labels) stay below this.
+alert dns $HOME_NET any -> any any (msg:"LAB DNS query with 40+ char label (possible tunneling)"; dns.query; pcre:"/(^|\.)[a-z2-7]{40,}\./i"; classtype:policy-violation; sid:9000002; rev:1;)
+
+# Commodity implant check-in: legacy MSIE 6 user agent on an outbound HTTP request.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"LAB HTTP beacon - legacy MSIE 6.0 user agent"; flow:established,to_server; http.user_agent; content:"MSIE 6.0"; threshold:type limit, track by_src, count 1, seconds 300; classtype:trojan-activity; sid:9000003; rev:1;)
+
+# Horizontal port scan: 20+ SYNs from one external host to one internal host in 10 s.
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"LAB TCP SYN port scan - 20+ SYNs in 10s"; flags:S,12; threshold:type both, track by_src, count 20, seconds 10; classtype:attempted-recon; sid:9000004; rev:1;)
+
+# Credentials in cleartext: HTTP Basic auth header on an unencrypted session.
+alert http $HOME_NET any -> any any (msg:"LAB HTTP Basic credentials over cleartext HTTP"; flow:established,to_server; http.header; content:"Authorization|3a 20|Basic "; nocase; classtype:policy-violation; sid:9000005; rev:1;)

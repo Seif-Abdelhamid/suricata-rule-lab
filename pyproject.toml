@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "suricata-rule-lab"
+version = "0.1.0"
+description = "Regression-test Suricata rules against labeled synthetic PCAPs: hits, misses, false positives, known evasions."
+requires-python = ">=3.10"
+dependencies = ["scapy==2.6.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "bandit>=1.7"]
+
+[tool.setuptools]
+packages = ["ruleslab"]
+
+[tool.ruff]
+line-length = 140
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "C4", "RUF"]
+ignore = [
+  "S101",  # asserts are fine in tests
+  "S311",  # random only shapes reproducible synthetic traffic (see [tool.bandit])
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"ruleslab/harness.py" = ["S603"]  # fixed argv lists (suricata/tshark), never a shell or user input
+
+[tool.bandit]
+# B311: `random` only shapes synthetic lab traffic (ports, sequence numbers, payload
+# bytes) so PCAPs are reproducible from a seed. Nothing security-relevant uses it.
+skips = ["B311"]
