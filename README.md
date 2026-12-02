@@ -111,6 +111,21 @@ catch a bad rule:
 
 The PCAPs in `lab-out/pcaps/` open directly in Wireshark.
 
+## Kibana dashboard
+
+`python -m ruleslab.elastic --out lab-out` loads every alert from the lab run into a local
+Elasticsearch index (`suricata-lab-alerts`, typed mapping for IPs, ports and SIDs) and creates a
+Kibana data view and dashboard through the saved-objects API: alerts over time by rule, alerts by
+rule, alerts by scenario, and alert sources.
+
+![Kibana dashboard of the lab's Suricata alerts](docs/kibana-dashboard.png)
+
+From the 2027-seed run: 11 alerts, 7 from the DNS tunneling rule (one per tunneling query) and
+1 from each of the other four rules, all on the attack scenarios and none on normal traffic.
+
+Run Elasticsearch and Kibana 8.x locally (bound to `127.0.0.1`, e.g. the official tarballs or
+`docker compose -f kibana/docker-compose.yml up`); the loader refuses any non-localhost URL.
+
 ## Setup
 
 Requirements: Suricata 7 or 8, tshark (optional, for evidence), Python 3.10+.
